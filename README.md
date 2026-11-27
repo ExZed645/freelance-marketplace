@@ -123,3 +123,4 @@ status کاربر	is_active
 فیلد estimated_days (زمان تخمینی انجام پروژه بر حسب روز) به جدول پیشنهادها اضافه شد.
 یک قید یکتای شرطی (Partial Unique Constraint) اضافه شد تا هر پروژه حداکثر یک پیشنهاد Accepted داشته باشد.
 فیلد مهلت تحویل (deadline) به‌صورت تاریخ (Date) ذخیره می‌شود.
+<img width="724" height="403" alt="image" src="https://github.com/user-attachments/assets/c473db82-633f-401c-b668-aa38af610b4f" />
