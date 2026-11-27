@@ -1,0 +1,5 @@
+{% extends 'marketplace/base.html' %}
+{% block content %}
+<div class="alert alert-warning">{{ message }}</div>
+<a href="{% url 'home' %}" class="btn btn-secondary">Back to projects</a>
+{% endblock %}

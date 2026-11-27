@@ -1,0 +1,14 @@
+{% extends 'marketplace/base.html' %}
+{% block title %}Submit proposal{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-8">
+  <div class="card shadow-sm"><div class="card-body">
+    <h3>Proposal for: {{ project.title }}</h3>
+    <p class="text-muted">{{ project.get_pricing_type_display }} — {% if project.pricing_type == 'Hourly' %}{{ project.budget }} / hour{% else %}budget {{ project.budget }}{% endif %}</p>
+    <form method="post" novalidate>{% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="btn btn-success">Send proposal</button>
+    </form>
+  </div></div>
+</div></div>
+{% endblock %}

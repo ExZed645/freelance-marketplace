@@ -1,0 +1,30 @@
+{% extends 'marketplace/base.html' %}
+{% block title %}{% if is_edit %}Edit project{% else %}New project{% endif %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-8">
+  <div class="card shadow-sm"><div class="card-body">
+    <h3>{% if is_edit %}Edit project{% else %}Create a new project{% endif %}</h3>
+    <form method="post" novalidate>{% csrf_token %}
+      {{ form.as_p }}
+      {% if not is_edit or project.status == 'Draft' %}
+        <button type="submit" name="save_draft" class="btn btn-secondary">Save as Draft</button>
+        <button type="submit" name="publish" class="btn btn-success">Publish (Open)</button>
+      {% else %}
+        <button type="submit" class="btn btn-primary">Save changes</button>
+      {% endif %}
+    </form>
+  </div></div>
+</div></div>
+{% endblock %}
+{% block scripts %}
+<script>
+  // Change the budget label depending on pricing type
+  var pricing = document.getElementById('id_pricing_type');
+  var label = document.querySelector('label[for="id_budget"]');
+  function updateLabel() {
+    label.textContent = pricing.value === 'Hourly' ? 'Hourly rate:' : 'Fixed budget:';
+  }
+  pricing.addEventListener('change', updateLabel);
+  updateLabel();
+</script>
+{% endblock %}
