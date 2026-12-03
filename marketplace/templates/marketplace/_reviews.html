@@ -1,0 +1,14 @@
+<hr>
+<h5>Ratings &amp; Reviews</h5>
+{% if avg %}
+  <p class="fs-5 mb-2"><strong>{{ avg }} / 5</strong> <span class="text-muted">({{ review_count }} review{{ review_count|pluralize }})</span></p>
+{% else %}
+  <p class="text-muted">No reviews yet.</p>
+{% endif %}
+{% for r in reviews %}
+  <div class="border rounded p-2 mb-2 bg-white">
+    <strong>{{ r.rating }} / 5</strong>
+    <span class="text-muted">from {{ r.reviewer.first_name }} {{ r.reviewer.last_name }} · {{ r.project.title }} · {{ r.created_at|date:"Y-m-d" }}</span>
+    <div style="white-space: pre-line;">{{ r.comment }}</div>
+  </div>
+{% endfor %}

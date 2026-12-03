@@ -1,8 +1,8 @@
+import os
 from django import forms
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
-from .models import Project, Proposal, Profile
-
+from .models import Project, Proposal, Profile, Message, Submission, Review
 
 class BootstrapMixin:
     """Adds Bootstrap's CSS class to every input so forms look nice."""
@@ -99,3 +99,53 @@ class ProfileForm(BootstrapMixin, forms.ModelForm):
             'bio': forms.Textarea(attrs={'rows': 4}),
             'skills': forms.CheckboxSelectMultiple,
         }
+
+
+class MessageForm(BootstrapMixin, forms.ModelForm):
+    class Meta:
+        model = Message
+        fields = ['body']
+        widgets = {'body': forms.Textarea(attrs={'rows': 2, 'placeholder': 'Write a message...'})}
+        labels = {'body': ''}
+
+
+class SubmissionForm(BootstrapMixin, forms.ModelForm):
+    ALLOWED_EXTENSIONS = ('.pdf', '.zip', '.png', '.jpg', '.jpeg', '.docx', '.txt')
+    MAX_SIZE = 5 * 1024 * 1024   # 5 MB
+
+    class Meta:
+        model = Submission
+        fields = ['description', 'link', 'file']
+        widgets = {'description': forms.Textarea(attrs={'rows': 3})}
+        labels = {
+            'description': 'Description of the work done',
+            'link': 'Link to the result (optional if you upload a file)',
+            'file': 'Result file (optional if you add a link) - pdf, zip, png, jpg, docx, txt, max 5 MB',
+        }
+
+    def clean_file(self):
+        f = self.cleaned_data.get('file')
+        if f:
+            ext = os.path.splitext(f.name)[1].lower()
+            if ext not in self.ALLOWED_EXTENSIONS:
+                raise forms.ValidationError('This file type is not allowed.')
+            if f.size > self.MAX_SIZE:
+                raise forms.ValidationError('The file is larger than 5 MB.')
+        return f
+
+    def clean(self):
+        cleaned = super().clean()
+        if not cleaned.get('link') and not cleaned.get('file'):
+            raise forms.ValidationError('Please provide a link or upload a file.')
+        return cleaned
+
+
+class ReviewForm(BootstrapMixin, forms.ModelForm):
+    rating = forms.TypedChoiceField(
+        choices=[(i, f'{i} / 5') for i in range(1, 6)], coerce=int, label='Rating')
+
+    class Meta:
+        model = Review
+        fields = ['rating', 'comment']
+        widgets = {'comment': forms.Textarea(attrs={'rows': 3})}
+        labels = {'comment': 'Your feedback'}        

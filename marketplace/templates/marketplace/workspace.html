@@ -1,0 +1,152 @@
+{% extends 'marketplace/base.html' %}
+{% block title %}Workspace - {{ project.title }}{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
+  <h2 class="mb-0">{{ project.title }}</h2>
+  <span class="badge fs-6 {% if project.status == 'Completed' %}bg-success{% elif project.status == 'Submitted' %}bg-warning text-dark{% elif project.status == 'Requested Revision' %}bg-danger{% else %}bg-primary{% endif %}">{{ project.status }}</span>
+</div>
+
+<!-- Project info -->
+<div class="card shadow-sm mb-4"><div class="card-body">
+  <div class="row">
+    <div class="col-md-6">
+      <p class="mb-1"><strong>Employer:</strong>
+        <a href="{% url 'public_profile' project.employer.pk %}">{{ project.employer.first_name }} {{ project.employer.last_name }}</a></p>
+      <p class="mb-1"><strong>Freelancer:</strong>
+        <a href="{% url 'public_profile' proposal.freelancer.pk %}">{{ proposal.freelancer.first_name }} {{ proposal.freelancer.last_name }}</a></p>
+    </div>
+    <div class="col-md-6">
+      <p class="mb-1"><strong>Agreed {% if project.pricing_type == 'Hourly' %}rate{% else %}amount{% endif %}:</strong>
+        {{ proposal.proposed_amount }}{% if project.pricing_type == 'Hourly' %} / hour{% if proposal.estimated_hours %} ({{ proposal.estimated_hours }} hours){% endif %}{% endif %}</p>
+      <p class="mb-1"><strong>Estimated time:</strong> {{ proposal.estimated_days }} days</p>
+      {% if project.deadline %}<p class="mb-1"><strong>Deadline:</strong> {{ project.deadline }}</p>{% endif %}
+    </div>
+  </div>
+  <hr>
+  <p class="mb-0" style="white-space: pre-line;">{{ project.description }}</p>
+</div></div>
+
+<div class="row">
+
+  <!-- ============ MESSAGES ============ -->
+  <div class="col-lg-6 mb-4">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <h5>Messages</h5>
+      <div id="chat" class="border rounded p-2 mb-3 bg-white" style="height: 320px; overflow-y: auto;">
+        {% for m in chat_messages %}
+          <div class="mb-2 {% if m.sender == user %}text-end{% endif %}">
+            <div class="d-inline-block p-2 rounded {% if m.sender == user %}bg-primary text-white{% else %}bg-light border{% endif %}" style="max-width: 85%; text-align: left;">
+              <small><strong>{{ m.sender.first_name }} {{ m.sender.last_name }}</strong> · {{ m.created_at|date:"Y-m-d H:i" }}
+                {% if m.sender == user %}· {% if m.is_read %}Read{% else %}Unread{% endif %}{% endif %}</small>
+              <div style="white-space: pre-line;">{{ m.body }}</div>
+            </div>
+          </div>
+        {% empty %}
+          <p class="text-muted text-center mt-5">No messages yet. Say hello!</p>
+        {% endfor %}
+      </div>
+      <form method="post" action="{% url 'send_message' project.pk %}">{% csrf_token %}
+        {{ message_form.as_p }}
+        <button type="submit" class="btn btn-primary">Send</button>
+      </form>
+    </div></div>
+  </div>
+
+  <!-- ============ DELIVERIES ============ -->
+  <div class="col-lg-6 mb-4">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <h5>Deliveries</h5>
+
+      {% for s in submissions %}
+        <div class="border rounded p-2 mb-2 bg-white">
+          <div class="d-flex justify-content-between">
+            <strong>{{ s.created_at|date:"Y-m-d H:i" }}</strong>
+            <span class="badge {% if s.status == 'Approved' %}bg-success{% elif s.status == 'Revision Requested' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ s.status }}</span>
+          </div>
+          <div style="white-space: pre-line;">{{ s.description }}</div>
+          {% if s.link %}<div><a href="{{ s.link }}" target="_blank" rel="noopener noreferrer">Open result link</a></div>{% endif %}
+          {% if s.file %}<div><a href="{% url 'download_submission' s.pk %}">Download file</a></div>{% endif %}
+          {% if s.revision_note %}
+            <div class="alert alert-danger mt-2 mb-0 p-2"><strong>Revision requested:</strong> {{ s.revision_note }}</div>
+          {% endif %}
+        </div>
+      {% empty %}
+        <p class="text-muted">Nothing has been delivered yet.</p>
+      {% endfor %}
+
+      {% if can_submit %}
+        <hr>
+        <h6>{% if project.status == 'Requested Revision' %}Submit a revised version{% else %}Submit your work{% endif %}</h6>
+        <form method="post" action="{% url 'submit_work' project.pk %}" enctype="multipart/form-data">{% csrf_token %}
+          {{ submission_form.as_p }}
+          <button type="submit" class="btn btn-success">Submit work</button>
+        </form>
+      {% endif %}
+
+      {% if can_decide %}
+        <hr>
+        <h6>Review the latest delivery</h6>
+        <form method="post" action="{% url 'approve_work' project.pk %}" class="mb-3"
+              onsubmit="return confirm('Approve this work and complete the project? This cannot be undone.');">{% csrf_token %}
+          <button type="submit" class="btn btn-success">Approve and complete</button>
+        </form>
+        <form method="post" action="{% url 'request_revision' project.pk %}">{% csrf_token %}
+          <label for="revision_note" class="form-label">Request a revision - what should change?</label>
+          <textarea name="revision_note" id="revision_note" rows="3" class="form-control mb-2" required></textarea>
+          <button type="submit" class="btn btn-danger">Request revision</button>
+        </form>
+      {% endif %}
+
+      {% if role == 'employer' and project.status == 'In Progress' %}
+        <p class="text-muted mt-3 mb-0">Waiting for the freelancer to submit the work.</p>
+      {% elif role == 'freelancer' and project.status == 'Submitted' %}
+        <p class="text-muted mt-3 mb-0">Waiting for the employer to review your delivery.</p>
+      {% elif role == 'employer' and project.status == 'Requested Revision' %}
+        <p class="text-muted mt-3 mb-0">Waiting for the freelancer to send a revised version.</p>
+      {% endif %}
+    </div></div>
+  </div>
+</div>
+
+<!-- ============ REVIEWS (only when Completed) ============ -->
+{% if project.status == 'Completed' %}
+<div class="card shadow-sm mb-4"><div class="card-body">
+  <h5>Reviews</h5>
+  {% if can_rate %}
+    <form method="post" action="{% url 'submit_review' project.pk %}">{% csrf_token %}
+      <p>Rate your experience with <strong>{{ other_party.first_name }} {{ other_party.last_name }}</strong>:</p>
+      {{ review_form.as_p }}
+      <button type="submit" class="btn btn-primary">Submit review</button>
+    </form>
+  {% else %}
+    {% if my_review %}
+      <div class="border rounded p-2 mb-2 bg-white">
+        <strong>Your review:</strong> {{ my_review.rating }} / 5<br>
+        <span style="white-space: pre-line;">{{ my_review.comment }}</span>
+        <div class="text-muted"><small>{{ my_review.created_at|date:"Y-m-d H:i" }}</small></div>
+      </div>
+    {% endif %}
+  {% endif %}
+  {% if other_review %}
+    <div class="border rounded p-2 bg-white">
+      <strong>Review you received:</strong> {{ other_review.rating }} / 5<br>
+      <span style="white-space: pre-line;">{{ other_review.comment }}</span>
+      <div class="text-muted"><small>{{ other_review.created_at|date:"Y-m-d H:i" }}</small></div>
+    </div>
+  {% else %}
+    <p class="text-muted mb-0 mt-2">The other side hasn't left a review yet.</p>
+  {% endif %}
+</div></div>
+{% endif %}
+
+<a href="{% url 'my_workspaces' %}" class="btn btn-secondary">Back to workspaces</a>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Scroll the chat to the newest message
+  var chat = document.getElementById('chat');
+  if (chat) { chat.scrollTop = chat.scrollHeight; }
+</script>
+{% endblock %}

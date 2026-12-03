@@ -5,7 +5,7 @@
 <p>Project status: <strong>{{ project.status }}</strong></p>
 {% for pr in proposals %}
   <div class="card mb-3 shadow-sm"><div class="card-body">
-    <h5>{{ pr.freelancer.first_name }} {{ pr.freelancer.last_name }}
+    <h5><a href="{% url 'public_profile' pr.freelancer.pk %}">{{ pr.freelancer.first_name }} {{ pr.freelancer.last_name }}</a>
       <span class="badge bg-secondary">{{ pr.status }}</span></h5>
     {% if pr.freelancer.profile.title %}<p class="mb-1"><em>{{ pr.freelancer.profile.title }}</em></p>{% endif %}
     <p class="mb-1"><strong>Skills:</strong>
@@ -14,6 +14,9 @@
     <p class="mb-1"><strong>Estimated time:</strong> {{ pr.estimated_days }} days</p>
     <p class="mb-1"><strong>Sent:</strong> {{ pr.created_at|date:"Y-m-d H:i" }}</p>
     <p style="white-space: pre-line;">{{ pr.cover_letter }}</p>
+    {% if pr.status == 'Accepted' %}
+      <a href="{% url 'workspace' project.pk %}" class="btn btn-warning btn-sm">Open workspace</a>
+    {% endif %}
     {% if pr.status == 'Pending' and project.status == 'Open' %}
       <form method="post" action="{% url 'proposal_accept' pr.pk %}" class="d-inline"
             onsubmit="return confirm('Accept this proposal? All other pending proposals will be rejected.');">{% csrf_token %}

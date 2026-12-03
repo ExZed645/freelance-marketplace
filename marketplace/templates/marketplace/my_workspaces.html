@@ -1,0 +1,23 @@
+{% extends 'marketplace/base.html' %}
+{% block title %}Workspaces{% endblock %}
+{% block content %}
+<h2 class="mb-3">My Workspaces</h2>
+<div class="table-responsive">
+<table class="table table-bordered bg-white align-middle">
+  <thead><tr><th>Project</th><th>My role</th><th>Status</th><th>Unread messages</th><th></th></tr></thead>
+  <tbody>
+  {% for item in items %}
+    <tr>
+      <td>{{ item.project.title }}</td>
+      <td>{{ item.role }}</td>
+      <td>{{ item.project.status }}</td>
+      <td>{% if item.unread %}<span class="badge bg-danger">{{ item.unread }}</span>{% else %}0{% endif %}</td>
+      <td><a href="{% url 'workspace' item.project.pk %}" class="btn btn-sm btn-warning">Open</a></td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="5" class="text-center">You have no workspaces yet. A workspace appears after a proposal is accepted.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

@@ -14,6 +14,9 @@
       <td>{{ pr.status }}</td>
       <td>
         <a href="{% url 'project_detail' pr.project.pk %}" class="btn btn-sm btn-outline-primary">View project</a>
+        {% if pr.status == 'Accepted' %}
+          <a href="{% url 'workspace' pr.project.pk %}" class="btn btn-sm btn-warning">Workspace</a>
+        {% endif %}
         {% if pr.status == 'Pending' %}
           <form method="post" action="{% url 'proposal_withdraw' pr.pk %}" class="d-inline"
                 onsubmit="return confirm('Withdraw this proposal? You cannot submit again for this project.');">{% csrf_token %}

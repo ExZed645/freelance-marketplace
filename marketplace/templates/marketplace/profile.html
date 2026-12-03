@@ -10,6 +10,8 @@
       {{ profile_form.as_p }}
       <button type="submit" class="btn btn-primary">Save profile</button>
     </form>
+    {% include 'marketplace/_reviews.html' %}
+    <p class="mt-2"><a href="{% url 'public_profile' user.pk %}">View my public profile</a></p>
   </div></div>
 </div></div>
 {% endblock %}

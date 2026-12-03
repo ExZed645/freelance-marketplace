@@ -6,7 +6,7 @@
   <span class="badge bg-info text-dark mb-3">{{ project.status }}</span>
   <p style="white-space: pre-line;">{{ project.description }}</p>
   <hr>
-  <p><strong>Employer:</strong> {{ project.employer.first_name }} {{ project.employer.last_name }}
+  <p><strong>Employer:</strong> <a href="{% url 'public_profile' project.employer.pk %}"></a>{{ project.employer.first_name }} {{ project.employer.last_name }}
      {% if project.employer.profile.title %}— {{ project.employer.profile.title }}{% endif %}
      {% if project.employer.profile.location %}({{ project.employer.profile.location }}){% endif %}</p>
   <p><strong>Categories:</strong> {% for c in project.categories.all %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
@@ -15,6 +15,10 @@
      {% if project.pricing_type == 'Hourly' %}{{ project.budget }} per hour{% else %}{{ project.budget }}{% endif %}</p>
   {% if project.deadline %}<p><strong>Deadline:</strong> {{ project.deadline }}</p>{% endif %}
   <p><strong>Published:</strong> {{ project.created_at|date:"Y-m-d H:i" }}</p>
+
+  {% if can_open_workspace %}
+    <a href="{% url 'workspace' project.pk %}" class="btn btn-warning mb-2">Open Workspace</a>
+  {% endif %}
 
   {% if is_owner %}
     {% if project.status == 'Draft' or project.status == 'Open' %}

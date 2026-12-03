@@ -2,10 +2,12 @@
 {% block title %}Projects{% endblock %}
 {% block content %}
 <h2 class="mb-3">Open Projects</h2>
-<form method="get" class="row g-2 mb-4">
+<form method="get" class="row g-2 mb-4" id="search-form">
   <div class="col-md-6">
     <label for="q" class="form-label">Search</label>
-    <input type="text" id="q" name="q" value="{{ q }}" class="form-control" placeholder="Search title or description">
+    <input type="text" id="q" name="q" value="{{ q }}" class="form-control"
+           placeholder="Search title or description" list="suggestions" autocomplete="off">
+    <datalist id="suggestions"></datalist>
   </div>
   <div class="col-md-4">
     <label for="category" class="form-label">Category</label>
@@ -21,21 +23,49 @@
   </div>
 </form>
 
-{% for p in projects %}
-  <div class="card mb-3 shadow-sm"><div class="card-body">
-    <h5><a href="{% url 'project_detail' p.pk %}">{{ p.title }}</a></h5>
-    <p class="text-muted">{{ p.description|truncatewords:30 }}</p>
-    <p class="mb-1">
-      {% for c in p.categories.all %}<span class="badge bg-primary">{{ c.name }}</span> {% endfor %}
-      {% for s in p.skills.all %}<span class="badge bg-secondary">{{ s.name }}</span> {% endfor %}
-    </p>
-    <small>
-      {{ p.get_pricing_type_display }} ·
-      {% if p.pricing_type == 'Hourly' %}Rate: {{ p.budget }} / hour{% else %}Budget: {{ p.budget }}{% endif %}
-      · Posted {{ p.created_at|date:"Y-m-d" }}
-    </small>
-  </div></div>
-{% empty %}
-  <div class="alert alert-secondary">No projects found. Try a different search or category.</div>
-{% endfor %}
+<div id="results">
+  {% include 'marketplace/_project_cards.html' %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  var qInput = document.getElementById('q');
+  var catSelect = document.getElementById('category');
+  var results = document.getElementById('results');
+  var suggestions = document.getElementById('suggestions');
+  var timer = null;
+
+  // Live search: ask the server for the results part only and swap it in
+  function loadResults() {
+    results.style.opacity = '0.5';
+    var params = new URLSearchParams({ q: qInput.value, category: catSelect.value, partial: '1' });
+    fetch("{% url 'home' %}?" + params.toString())
+      .then(function (r) { return r.text(); })
+      .then(function (html) { results.innerHTML = html; results.style.opacity = '1'; })
+      .catch(function () { results.style.opacity = '1'; });
+  }
+
+  // Autocomplete: fill the <datalist> with matching titles
+  function loadSuggestions() {
+    if (qInput.value.trim().length < 2) { suggestions.innerHTML = ''; return; }
+    fetch("{% url 'project_suggest' %}?q=" + encodeURIComponent(qInput.value))
+      .then(function (r) { return r.json(); })
+      .then(function (titles) {
+        suggestions.innerHTML = '';
+        titles.forEach(function (t) {
+          var o = document.createElement('option');
+          o.value = t;
+          suggestions.appendChild(o);
+        });
+      });
+  }
+
+  // Wait 300 ms after the last key press so we don't spam the server
+  qInput.addEventListener('input', function () {
+    clearTimeout(timer);
+    timer = setTimeout(function () { loadResults(); loadSuggestions(); }, 300);
+  });
+  catSelect.addEventListener('change', loadResults);
+</script>
 {% endblock %}
