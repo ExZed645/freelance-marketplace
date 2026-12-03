@@ -33,5 +33,19 @@ urlpatterns = [
     path('proposals/<int:pk>/accept/', views.proposal_accept, name='proposal_accept'),
     path('proposals/<int:pk>/reject/', views.proposal_reject, name='proposal_reject'),
 
+        path('projects/suggest/', views.project_suggest, name='project_suggest'),
+    path('projects/<int:pk>/cancel/', views.project_cancel, name='project_cancel'),
+
+    path('workspaces/', views.my_workspaces, name='my_workspaces'),
+    path('workspace/<int:pk>/', views.workspace, name='workspace'),
+    path('workspace/<int:pk>/message/', views.send_message, name='send_message'),
+    path('workspace/<int:pk>/submit/', views.submit_work, name='submit_work'),
+    path('workspace/<int:pk>/approve/', views.approve_work, name='approve_work'),
+    path('workspace/<int:pk>/revision/', views.request_revision, name='request_revision'),
+    path('workspace/<int:pk>/review/', views.submit_review, name='submit_review'),
+    path('submissions/<int:pk>/download/', views.download_submission, name='download_submission'),
+
+    path('users/<int:user_id>/', views.public_profile, name='public_profile'),
+
     path('profile/', views.profile_view, name='profile'),
 ]

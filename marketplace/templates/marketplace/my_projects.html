@@ -6,13 +6,13 @@
   <a href="{% url 'project_create' %}" class="btn btn-success">+ New Project</a>
 </div>
 <div class="table-responsive">
-<table class="table table-bordered bg-white">
+<table class="table table-bordered bg-white align-middle">
   <thead><tr><th>Title</th><th>Status</th><th>Proposals</th><th>Actions</th></tr></thead>
   <tbody>
   {% for p in projects %}
     <tr>
       <td><a href="{% url 'project_detail' p.pk %}">{{ p.title }}</a></td>
-      <td>{{ p.status }}</td>
+      <td><span class="badge {% if p.status == 'Completed' %}bg-success{% elif p.status == 'Submitted' %}bg-warning text-dark{% elif p.status == 'Requested Revision' %}bg-danger{% elif p.status == 'Cancelled' %}bg-dark{% elif p.status == 'Draft' %}bg-secondary{% else %}bg-primary{% endif %}">{{ p.status }}</span></td>
       <td>{{ p.proposal_count }}</td>
       <td>
         {% if p.status == 'Draft' or p.status == 'Open' %}
@@ -23,7 +23,18 @@
             <button class="btn btn-sm btn-success">Publish</button>
           </form>
         {% endif %}
-        <a href="{% url 'review_proposals' p.pk %}" class="btn btn-sm btn-primary">Proposals</a>
+        {% if p.status == 'Draft' or p.status == 'Open' %}
+          <form method="post" action="{% url 'project_cancel' p.pk %}" class="d-inline"
+                onsubmit="return confirm('Cancel this project? This cannot be undone.');">{% csrf_token %}
+            <button class="btn btn-sm btn-outline-danger">Cancel</button>
+          </form>
+        {% endif %}
+        {% if p.status != 'Draft' and p.status != 'Cancelled' %}
+          <a href="{% url 'review_proposals' p.pk %}" class="btn btn-sm btn-primary">Proposals</a>
+        {% endif %}
+        {% if p.status == 'In Progress' or p.status == 'Submitted' or p.status == 'Requested Revision' or p.status == 'Completed' %}
+          <a href="{% url 'workspace' p.pk %}" class="btn btn-sm btn-warning">Workspace</a>
+        {% endif %}
       </td>
     </tr>
   {% empty %}
